@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Cachés (motor y modelo de transcripción, archivos temporales de Remotion)
+.cache/
+.remotion/
+*.tsbuildinfo
+*.log
+subtitulos.anterior.json
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Videos exportados
+fabrica-videos/out/*.mp4
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/settings.local.json

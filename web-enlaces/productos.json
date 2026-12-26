@@ -1,0 +1,12 @@
+[
+  {
+    "numero": "01",
+    "nombre": "Mobvoi TicNote",
+    "descripcion": "Grabadora con IA que transcribe y resume tus reuniones y llamadas al instante.",
+    "imagen": "assets/01-ticnote.jpg",
+    "links": [
+      { "texto": "Ver en Amazon (Internacional)", "url": "#pendiente-amazon", "tipo": "amazon" },
+      { "texto": "Ver en Mercado Libre (Colombia)", "url": "#pendiente-ml", "tipo": "mercadolibre" }
+    ]
+  }
+]

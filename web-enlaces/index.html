@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="description" content="Los mejores gadgets y tecnología útil. Catálogo de enlaces de TecnoTop.">
+  <title>TecnoTop · Catálogo de gadgets</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Tecno<span>Top</span></h1>
+    <p>⚡ Los mejores gadgets y tecnología útil</p>
+  </header>
+
+  <div class="buscador">
+    <input id="busqueda" type="search" placeholder="Busca por número (01) o nombre"
+           aria-label="Buscar producto por número o nombre" autocomplete="off" enterkeyhint="search">
+  </div>
+
+  <main>
+    <p id="estado" role="status">Cargando productos…</p>
+    <div id="catalogo"></div>
+    <noscript><p class="aviso-estado">Activa JavaScript para ver el catálogo.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Aviso: Algunos enlaces son de afiliado. Si compras a través de ellos, TecnoTop puede recibir una pequeña comisión sin costo extra para ti.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

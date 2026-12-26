@@ -1,0 +1,19 @@
+{
+  "producto": "TicNote",
+  "escenas": [
+    { "archivo": "01-gancho", "duracion": 3 },
+    { "archivo": "02-producto", "duracion": null },
+    { "archivo": "03-detalle", "duracion": null },
+    { "archivo": "04-uso", "duracion": null },
+    { "archivo": "05-cierre", "duracion": null }
+  ],
+  "musica": {
+    "archivo": null,
+    "volumen": 0.11
+  },
+  "subtitulos": {
+    "palabrasPorBloque": 3,
+    "mayusculas": true,
+    "vocabulario": []
+  }
+}
