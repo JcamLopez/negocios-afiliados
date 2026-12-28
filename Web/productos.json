@@ -4,6 +4,16 @@
     "nombre": "Mobvoi TicNote",
     "descripcion": "Grabadora con IA que transcribe y resume tus reuniones y llamadas al instante.",
     "imagen": "assets/01-ticnote.jpg",
+    "videoUrl": "assets/01-ticnote.mp4",
+    "resena": {
+      "resumen": "Grabadora delgada que se sujeta con imán al celular. Guarda el audio y su app lo convierte en texto, resúmenes y mapas mentales.",
+      "puntosClave": [
+        "Hasta 25 horas de grabación por carga, según el fabricante",
+        "64 GB de almacenamiento interno",
+        "Las funciones de IA tienen un cupo mensual gratuito: revisa el límite vigente"
+      ],
+      "paraQuien": "Conviene si tienes reuniones, clases o entrevistas seguidas y luego necesitas las notas. Si solo grabas de vez en cuando, la grabadora del celular puede bastarte."
+    },
     "links": [
       {
         "texto": "Ver en Mercado Libre (Colombia)",
@@ -17,6 +27,16 @@
     "nombre": "Sisdata SD-H2 Power Bank",
     "descripcion": "Batería portátil de 10.000 mAh con soporte plegable, carga inalámbrica y puerto USB-C.",
     "imagen": "assets/02-powerbank.png",
+    "videoUrl": "assets/02-powerbank.mp4",
+    "resena": {
+      "resumen": "Batería portátil que carga el celular con o sin cable y lo sostiene de pie gracias a su soporte plegable.",
+      "puntosClave": [
+        "10.000 mAh (38,5 Wh)",
+        "Carga inalámbrica de hasta 15 W, y de 2,5 W para reloj",
+        "USB-C de entrada y salida, hasta 18 W"
+      ],
+      "paraQuien": "Conviene como respaldo para viajes o escritorio. No es la indicada para portátiles u otros equipos de alta potencia."
+    },
     "links": [
       {
         "texto": "Ver en Mercado Libre (Colombia)",

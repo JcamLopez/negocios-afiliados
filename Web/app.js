@@ -4,6 +4,14 @@ const escenario = $("escenario");
 const controles = $("controles");
 const busqueda = $("busqueda");
 const estado = $("estado");
+const detalle = $("detalle");
+
+// Redes de TecnoTop. Mientras "url" esté vacía se muestra como "Pronto", sin enlace.
+const REDES = [
+  { nombre: "TikTok", url: "https://www.tiktok.com/@tecnotop.tv?lang=es", icono: "M14 3v12.2a4.4 4.4 0 1 1-4.4-4.4M14 3c.3 3 2.3 5 5.2 5.2" },
+  { nombre: "Instagram", url: "https://www.instagram.com/tecnotop.tv/", icono: "M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5zM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4zM16.8 7.2h.01" },
+  { nombre: "YouTube", url: "https://www.youtube.com/@tecnotop_tv", icono: "M6 5.5h12A3.5 3.5 0 0 1 21.5 9v6a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 15V9A3.5 3.5 0 0 1 6 5.5zM10.3 9.3v5.4l4.5-2.7z" },
+];
 
 // Geometría: las tarjetas cuelgan de una rueda grande cuyo centro está debajo.
 const GRADOS = 7.5; // giro entre una tarjeta y la siguiente
@@ -66,26 +74,14 @@ function ajustarFoto(imagen) {
   imagen.style.maskImage = mascara;
 }
 
-function crearTarjeta(producto) {
-  const elemento = crear("article", "tarjeta fuera");
+const esWeb = (url) => /^https?:\/\//.test(url ?? "");
 
-  const foto = crear("div", "foto");
-  for (const clase of ["relleno", ""]) {
-    const imagen = crear("img", clase);
-    imagen.src = producto.imagen;
-    imagen.alt = clase ? "" : producto.nombre;
-    imagen.draggable = false;
-    foto.append(imagen);
-  }
-
-  const ficha = crear("div", "ficha");
-  ficha.append(crear("p", "numero", `#${producto.numero}`), crear("h2", "", sinCortes(producto.nombre)));
-
+function crearBotones(producto) {
   const botones = crear("div", "botones");
   const enlaces = [];
   for (const link of producto.links) {
     // Sin una dirección web válida no hay botón: evita llevar a una página de error.
-    if (!/^https?:\/\//.test(link.url)) {
+    if (!esWeb(link.url)) {
       botones.append(crear("span", "boton pendiente", "Enlace disponible pronto"));
       continue;
     }
@@ -97,10 +93,40 @@ function crearTarjeta(producto) {
     botones.append(boton);
     enlaces.push(boton);
   }
+  return { botones, enlaces };
+}
 
-  elemento.append(foto, ficha, crear("p", "descripcion", producto.descripcion), botones);
+function crearFoto(producto) {
+  const foto = crear("div", "foto");
+  for (const clase of ["relleno", ""]) {
+    const imagen = crear("img", clase);
+    imagen.src = producto.imagen;
+    imagen.alt = clase ? "" : producto.nombre;
+    imagen.draggable = false;
+    foto.append(imagen);
+  }
   const nitida = foto.lastChild;
   nitida.addEventListener("load", () => ajustarFoto(nitida));
+  return { foto, nitida };
+}
+
+function crearTarjeta(producto) {
+  const elemento = crear("article", "tarjeta fuera");
+
+  const { foto, nitida } = crearFoto(producto);
+  // Toda la tarjeta abre la ficha; este botón lo hace evidente y accesible con teclado.
+  const verFicha = crear("button", "ver-ficha", "Ver ficha");
+  verFicha.type = "button";
+  verFicha.setAttribute("aria-label", `Ver ficha de ${producto.nombre}`);
+  foto.append(verFicha);
+
+  const ficha = crear("div", "ficha");
+  ficha.append(crear("p", "numero", `#${producto.numero}`), crear("h2", "", sinCortes(producto.nombre)));
+
+  const { botones, enlaces } = crearBotones(producto);
+  enlaces.unshift(verFicha);
+
+  elemento.append(foto, ficha, crear("p", "descripcion", producto.descripcion), botones);
   return { producto, elemento, enlaces, nitida };
 }
 
@@ -168,7 +194,7 @@ function animar(ahora) {
   anteriorMs = ahora;
 
   const detenido =
-    pausado || encima || arrastre || !circular() || carrusel.querySelector(":focus-visible");
+    pausado || encima || detalle.open || arrastre || !circular() || carrusel.querySelector(":focus-visible");
   if (detenido) {
     proximoAvance = Math.max(proximoAvance, ahora + 1200);
   } else if (ahora >= proximoAvance) {
@@ -270,22 +296,24 @@ addEventListener("pointerup", soltar);
 addEventListener("pointercancel", soltar);
 
 escenario.addEventListener("click", (e) => {
-  if (huboArrastre) {
+  // detail es 0 cuando el clic viene del teclado: ese nunca es un arrastre.
+  if (huboArrastre && e.detail) {
     huboArrastre = false;
     e.preventDefault();
     return;
   }
   const elemento = e.target.closest(".tarjeta");
   const i = activas.findIndex((t) => t.elemento === elemento);
-  if (i < 0 || activas[i].frente) return;
-  // Un botón lateral que se ve completo lleva a la tienda; si solo asoma, trae la tarjeta al frente.
+  if (i < 0) return;
+  // Una tarjeta que se ve completa responde de una vez: su botón lleva a la tienda y el
+  // resto abre la ficha. Si solo asoma, el primer toque la trae al frente.
   const enlace = e.target.closest("a");
-  if (enlace) {
-    const { left, right } = enlace.getBoundingClientRect();
-    if (left >= 0 && right <= innerWidth) return;
-    e.preventDefault();
-  }
-  irA(posicion + distancia(i));
+  const { left, right } = (enlace ?? elemento).getBoundingClientRect();
+  const completa = activas[i].frente || (left >= 0 && right <= innerWidth);
+  if (enlace && completa) return;
+  if (enlace) e.preventDefault();
+  if (!activas[i].frente) irA(posicion + distancia(i));
+  if (completa) abrirDetalle(activas[i].producto);
 });
 
 // Solo ratón: en táctil "hover" se queda pegado después de tocar.
@@ -299,6 +327,134 @@ $("pausa").addEventListener("click", () => {
   proximoAvance = performance.now() + 600;
   mostrarPausa();
 });
+
+/* ---------- Ficha del producto ---------- */
+
+// Convierte el enlace público del video en su versión para insertar.
+function direccionEmbed(url) {
+  const { hostname, pathname, searchParams } = new URL(url);
+  const sitio = hostname.replace(/^(www|m)\./, "");
+  if (sitio === "youtu.be" || sitio === "youtube.com") {
+    const id = searchParams.get("v") ?? pathname.match(/^\/(?:shorts\/|embed\/|live\/)?([\w-]{11})\/?$/)?.[1];
+    return id && `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0`;
+  }
+  if (sitio === "tiktok.com") {
+    const id = pathname.match(/\/video\/(\d+)/)?.[1];
+    return id && `https://www.tiktok.com/player/v1/${id}`;
+  }
+  if (sitio === "instagram.com") {
+    const id = pathname.match(/\/(?:reel|reels|p)\/([\w-]+)/)?.[1];
+    return id && `https://www.instagram.com/reel/${id}/embed/`;
+  }
+}
+
+// videoUrl admite YouTube, TikTok, Instagram o un archivo .mp4/.webm, con dirección completa
+// o ruta dentro de Web/ ("videos/01-ticnote.mp4"). Si no hay video que mostrar devuelve null,
+// la ficha usa la foto y la consola dice por qué.
+function crearVideo({ videoUrl, numero, nombre, imagen }, alFallar) {
+  if (!videoUrl) {
+    console.info(`[TecnoTop] #${numero}: sin videoUrl en productos.json; se muestra la foto.`);
+    return null;
+  }
+  if (/\.(mp4|webm)([?#]|$)/i.test(videoUrl)) {
+    const video = crear("video");
+    video.src = videoUrl;
+    video.poster = imagen;
+    video.controls = video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("aria-label", `Video de ${nombre}`);
+    video.addEventListener("error", () => {
+      if (!video.isConnected) return; // la ficha ya se cerró o cambió de producto
+      console.warn(`[TecnoTop] #${numero}: no se pudo reproducir "${videoUrl}" (${video.error?.message || "archivo no encontrado o formato no compatible"}); se muestra la foto.`);
+      alFallar();
+    });
+    return video;
+  }
+  const direccion = esWeb(videoUrl) && URL.canParse(videoUrl) && direccionEmbed(videoUrl);
+  if (!direccion) {
+    console.warn(`[TecnoTop] #${numero}: "${videoUrl}" no se puede insertar. Usa el enlace completo de YouTube, TikTok o Instagram, o un .mp4; se muestra la foto.`);
+    return null;
+  }
+  const marco = crear("iframe");
+  marco.src = direccion;
+  marco.title = `Video de ${nombre}`;
+  marco.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  marco.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube lo exige
+  return marco;
+}
+
+function crearResena({ resena, descripcion, videoUrl }, hayVideo) {
+  const partes = [crear("p", "", resena?.resumen || descripcion)];
+  if (resena?.puntosClave?.length) {
+    const lista = crear("ul");
+    lista.append(...resena.puntosClave.map((punto) => crear("li", "", punto)));
+    partes.push(crear("h3", "", "Puntos clave"), lista);
+  }
+  if (resena?.paraQuien) {
+    partes.push(crear("h3", "", "¿Para quién conviene?"), crear("p", "", resena.paraQuien));
+  }
+  // Enlaces que no se pueden insertar, como los cortos vm.tiktok.com.
+  if (!hayVideo && esWeb(videoUrl)) {
+    const enlace = crear("a", "", "Ver el video");
+    enlace.href = videoUrl;
+    enlace.target = "_blank";
+    enlace.rel = "noopener";
+    const parrafo = crear("p");
+    parrafo.append(enlace);
+    partes.push(parrafo);
+  }
+  return partes;
+}
+
+function mostrarMedio(producto, video) {
+  $("medio").classList.toggle("con-video", Boolean(video));
+  $("medio").replaceChildren(video ?? crearFoto(producto).foto);
+}
+
+function abrirDetalle(producto) {
+  const video = crearVideo(producto, () => mostrarMedio(producto, null));
+  $("detalle-numero").textContent = `#${producto.numero}`;
+  $("detalle-nombre").textContent = sinCortes(producto.nombre);
+  mostrarMedio(producto, video);
+  $("resena").replaceChildren(...crearResena(producto, Boolean(video)));
+  $("compra").replaceChildren(crearBotones(producto).botones);
+  detalle.showModal();
+  $("cuerpo").scrollTop = $("texto").scrollTop = 0;
+}
+
+$("cerrar").addEventListener("click", () => detalle.close());
+detalle.addEventListener("click", (e) => { if (e.target === detalle) detalle.close(); });
+detalle.addEventListener("close", () => {
+  if (detalle.open) return; // este evento llega tarde: la ficha pudo reabrirse
+  $("medio").replaceChildren(); // detiene el video
+  proximoAvance = performance.now() + ESPERA_TRAS_TOCAR;
+});
+// Al girar el celular cambia la forma del marco.
+addEventListener("resize", () => {
+  const imagen = $("medio").querySelector("img:last-of-type");
+  if (imagen) ajustarFoto(imagen);
+});
+
+/* ---------- Redes ---------- */
+
+function mostrarRedes(contenedor) {
+  const alguna = REDES.some((red) => esWeb(red.url));
+  contenedor.append(crear("span", "redes-titulo", alguna ? "Síguenos en" : "Pronto en"));
+  for (const { nombre, url, icono } of REDES) {
+    const lista = esWeb(url);
+    const red = crear(lista ? "a" : "span", lista ? "red" : "red pendiente");
+    red.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono}"/></svg>`;
+    red.append(crear("span", "red-nombre", nombre));
+    red.title = lista ? nombre : `${nombre}: pronto`;
+    if (lista) {
+      red.href = url;
+      red.target = "_blank";
+      red.rel = "noopener";
+    }
+    contenedor.append(red);
+  }
+}
+document.querySelectorAll("[data-redes]").forEach(mostrarRedes);
 
 /* ---------- Búsqueda ---------- */
 
