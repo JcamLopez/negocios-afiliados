@@ -6,7 +6,7 @@ hechos con Remotion. Todo el contenido y la comunicación van en español.
 ## Estructura
 
 ```
-fabrica-videos/
+Videos/
   proyectos/<slug>/
     config.json              escenas, música y subtítulos
     README-publicacion.txt   título, descripción, hashtags y aviso de afiliado
@@ -22,7 +22,7 @@ fabrica-videos/
 
 ## Comandos
 
-Se ejecutan dentro de `fabrica-videos/`. Requieren Node 24 o superior.
+Se ejecutan dentro de `Videos/`. Requieren Node 24 o superior.
 
 ```
 npm install                      instalar dependencias

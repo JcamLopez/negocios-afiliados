@@ -14,7 +14,7 @@ subtitulos.anterior.json
 !.env.example
 
 # Videos exportados
-fabrica-videos/out/*.mp4
+Videos/out/*.mp4
 
 # Sistema y editor
 .DS_Store

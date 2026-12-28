@@ -1,5 +1,5 @@
 PUBLICACIÓN: 01-ticnote
-Video: fabrica-videos/out/01-ticnote.mp4
+Video: Videos/out/01-ticnote.mp4
 
 TÍTULO (YouTube Shorts, máximo 100 caracteres)
 [escribe aquí]
