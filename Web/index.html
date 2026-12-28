@@ -4,59 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F5F2EC">
-  <meta name="description" content="Los mejores gadgets y tecnología útil. Catálogo de enlaces de TecnoTop.">
-  <title>TecnoTop · Catálogo de gadgets</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Encuentra el gadget que viste en el video por su número o su nombre. Catálogo de enlaces de TecnoTop.">
+  <title>TecnoTop: los gadgets de los videos</title>
   <link rel="icon" href="assets/logo-editorial.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,800;10..72,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,800;10..72,900&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
   <link rel="stylesheet" href="estilos.css">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <header class="barra contenedor">
+  <header>
     <a class="marca" href="./">
-      <img src="assets/logo-editorial.svg" alt="" width="34" height="28">
+      <img src="assets/logo-editorial.svg" alt="" width="32" height="26">
       TecnoTop
     </a>
-    <nav aria-label="Principal">
-      <a href="#catalogo">Catálogo</a>
-      <a href="#transparencia">Transparencia</a>
-    </nav>
+    <p>Contiene enlaces de afiliado: podemos ganar una comisión.</p>
   </header>
 
   <main>
-    <section class="portada contenedor">
-      <h1>El gadget del video, por su número</h1>
-      <div class="portada-pie">
-        <p class="entrada">Catálogo de tecnología útil. Busca el producto que viste y míralo en la tienda.</p>
-        <form class="buscador" role="search">
-          <label for="busqueda">Busca por número o nombre</label>
-          <input id="busqueda" type="search" placeholder="01, 02 o nombre" autocomplete="off" enterkeyhint="search">
-          <p class="resultado" role="status"><a id="resultado" href="#catalogo" hidden></a></p>
-        </form>
+    <form class="buscador" role="search">
+      <h1><label for="busqueda">¿Qué gadget viste en el video?</label></h1>
+      <div class="campo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg>
+        <input id="busqueda" type="search" placeholder="Busca por número (01, 02) o nombre..." autocomplete="off" enterkeyhint="search">
+      </div>
+    </form>
+
+    <section class="carrusel" id="carrusel" aria-label="Productos" aria-roledescription="carrusel">
+      <div class="escenario" id="escenario">
+        <div class="mensaje" id="mensaje">
+          <p id="mensaje-texto">Cargando productos…</p>
+          <button type="button" id="ver-todos" hidden>Ver todos los productos</button>
+        </div>
+        <noscript><p class="mensaje">Activa JavaScript para ver los productos.</p></noscript>
+      </div>
+      <div class="controles" id="controles" hidden>
+        <button type="button" id="anterior" aria-label="Producto anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" id="pausa" aria-label="Pausar el movimiento">
+          <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="icono-seguir" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        </button>
+        <button type="button" id="siguiente" aria-label="Producto siguiente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
     </section>
-
-    <section class="banda" id="transparencia" aria-label="Transparencia">
-      <div class="contenedor">
-        <p class="manifiesto">Cada gadget de nuestros videos tiene un número. Aquí lo encuentras sin dar vueltas.</p>
-        <p class="aviso"><strong>Aviso de afiliado.</strong> Algunos enlaces son de afiliado. Si compras a través de ellos, TecnoTop puede recibir una pequeña comisión sin costo extra para ti.</p>
-      </div>
-    </section>
-
-    <section class="contenedor seccion-catalogo" aria-label="Catálogo">
-      <p id="estado" role="status">Cargando productos…</p>
-      <div id="catalogo"></div>
-      <noscript><p class="aviso-estado">Activa JavaScript para ver el catálogo.</p></noscript>
-    </section>
+    <p class="solo-lector" id="estado" role="status"></p>
   </main>
 
-  <footer class="contenedor">
-    <p class="marca">TecnoTop</p>
-    <p>Los enlaces de compra pueden generar una comisión para TecnoTop, sin costo extra para ti.</p>
-    <p>El precio y la disponibilidad los define cada tienda. Confírmalos allí antes de comprar.</p>
+  <footer>
+    <p>Si compras desde estos enlaces, TecnoTop puede recibir una comisión sin costo extra para ti. Confirma precio y disponibilidad en la tienda.</p>
   </footer>
 
   <script src="app.js"></script>
