@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>TecnoTop</title>
+  <defs>
+    <radialGradient id="fondo" cx="512" cy="512" r="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#152033"/>
+      <stop offset="1" stop-color="#0B0F17"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#fondo)"/>
+
+  <!-- Monograma TT: dos letras en espejo -->
+  <g fill="#00E5FF">
+    <path d="M262 298H494V408H430V732H326V408H214V346Z"/>
+    <path d="M530 298H762L810 346V408H698V732H594V408H530Z"/>
+  </g>
+
+  <!-- Rayo -->
+  <path d="M556 440L446 614H508L468 774L580 582H516Z" fill="#FF8A00" stroke="#0B0F17" stroke-width="16" paint-order="stroke"/>
+</svg>

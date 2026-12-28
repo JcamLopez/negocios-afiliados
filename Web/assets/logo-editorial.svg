@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 280 624 510">
+  <title>TecnoTop</title>
+  <!-- Monograma TT del logo original, en una tinta sobre fondo claro -->
+  <g fill="#1C1A17">
+    <path d="M262 298H494V408H430V732H326V408H214V346Z"/>
+    <path d="M530 298H762L810 346V408H698V732H594V408H530Z"/>
+  </g>
+  <path d="M556 440L446 614H508L468 774L580 582H516Z" fill="#C8102E" stroke="#F5F2EC" stroke-width="16" paint-order="stroke"/>
+</svg>

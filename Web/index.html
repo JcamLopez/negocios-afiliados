@@ -3,33 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0b0e">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F5F2EC">
   <meta name="description" content="Los mejores gadgets y tecnología útil. Catálogo de enlaces de TecnoTop.">
   <title>TecnoTop · Catálogo de gadgets</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="icon" href="assets/logo-editorial.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,800;10..72,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600&display=swap">
   <link rel="stylesheet" href="estilos.css">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Tecno<span>Top</span></h1>
-    <p>⚡ Los mejores gadgets y tecnología útil</p>
+  <header class="barra contenedor">
+    <a class="marca" href="./">
+      <img src="assets/logo-editorial.svg" alt="" width="34" height="28">
+      TecnoTop
+    </a>
+    <nav aria-label="Principal">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#transparencia">Transparencia</a>
+    </nav>
   </header>
 
-  <div class="buscador">
-    <input id="busqueda" type="search" placeholder="Busca por número (01) o nombre"
-           aria-label="Buscar producto por número o nombre" autocomplete="off" enterkeyhint="search">
-  </div>
-
   <main>
-    <p id="estado" role="status">Cargando productos…</p>
-    <div id="catalogo"></div>
-    <noscript><p class="aviso-estado">Activa JavaScript para ver el catálogo.</p></noscript>
+    <section class="portada contenedor">
+      <h1>El gadget del video, por su número</h1>
+      <div class="portada-pie">
+        <p class="entrada">Catálogo de tecnología útil. Busca el producto que viste y míralo en la tienda.</p>
+        <form class="buscador" role="search">
+          <label for="busqueda">Busca por número o nombre</label>
+          <input id="busqueda" type="search" placeholder="01, 02 o nombre" autocomplete="off" enterkeyhint="search">
+          <p class="resultado" role="status"><a id="resultado" href="#catalogo" hidden></a></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="banda" id="transparencia" aria-label="Transparencia">
+      <div class="contenedor">
+        <p class="manifiesto">Cada gadget de nuestros videos tiene un número. Aquí lo encuentras sin dar vueltas.</p>
+        <p class="aviso"><strong>Aviso de afiliado.</strong> Algunos enlaces son de afiliado. Si compras a través de ellos, TecnoTop puede recibir una pequeña comisión sin costo extra para ti.</p>
+      </div>
+    </section>
+
+    <section class="contenedor seccion-catalogo" aria-label="Catálogo">
+      <p id="estado" role="status">Cargando productos…</p>
+      <div id="catalogo"></div>
+      <noscript><p class="aviso-estado">Activa JavaScript para ver el catálogo.</p></noscript>
+    </section>
   </main>
 
-  <footer>
-    <p>Aviso: Algunos enlaces son de afiliado. Si compras a través de ellos, TecnoTop puede recibir una pequeña comisión sin costo extra para ti.</p>
+  <footer class="contenedor">
+    <p class="marca">TecnoTop</p>
+    <p>Los enlaces de compra pueden generar una comisión para TecnoTop, sin costo extra para ti.</p>
+    <p>El precio y la disponibilidad los define cada tienda. Confírmalos allí antes de comprar.</p>
   </footer>
 
   <script src="app.js"></script>
