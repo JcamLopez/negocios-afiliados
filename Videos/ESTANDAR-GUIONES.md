@@ -94,9 +94,9 @@ Un guion que incumpla cualquiera de estas reglas no pasa a ElevenLabs.
 25. Las políticas de TikTok, Instagram, YouTube y del programa de afiliados cambian: se
     revisan en su fuente oficial al publicar. Este documento no las reemplaza.
 
-### Requisito futuro: escena visual de cierre
+### Escena visual de cierre
 
-Durante el CTA la escena deberá mostrar, dentro de la zona segura definida en
+Durante el CTA la escena muestra, dentro de la zona segura definida en
 `src/diseno.ts`:
 
 - la marca **TecnoTop**;
@@ -104,8 +104,17 @@ Durante el CTA la escena deberá mostrar, dentro de la zona segura definida en
 - el nombre del producto;
 - la dirección del catálogo: `tecnotop.vercel.app`.
 
-**Todavía no está implementada.** Hasta entonces, el número va en la voz y en la
-descripción, junto con `https://tecnotop.vercel.app/`.
+Ya está disponible. En `config.json`, la última escena usa la composición `cierre` y
+entra con la primera frase del CTA:
+
+```json
+{ "composicion": "cierre", "archivo": "02-producto", "desde": "Te interesa" }
+```
+
+`archivo` es opcional. El número y el nombre salen de `Web/productos.json` según el
+prefijo del slug; los campos y límites están en `CLAUDE.md` ("Cierre comercial"). El
+cierre no reemplaza a la voz: el número se sigue diciendo, y va en la descripción junto
+con `https://tecnotop.vercel.app/`.
 
 ## Fuentes y verificación
 

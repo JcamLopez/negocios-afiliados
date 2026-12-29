@@ -1,3 +1,6 @@
+import type {ClipCorto} from './componentes/clip.ts';
+import type {Marco} from './componentes/encuadre.ts';
+
 // Datos que los scripts preparan y la plantilla recibe ya resueltos.
 // Son `type` (no `interface`) porque Remotion lo exige para las props.
 
@@ -7,6 +10,8 @@ export type Palabra = {
   inicio: number;
   fin: number;
 };
+
+export type Composicion = 'tarjeta' | 'completa' | 'titular' | 'cierre';
 
 export type Escena = {
   /** Nombre pedido en config.json; se muestra si falta el archivo. */
@@ -20,6 +25,16 @@ export type Escena = {
   duracionClip: number | null;
   inicioFrame: number;
   duracionFrames: number;
+  /** La que se dibuja de verdad: "completa" sin encuadre seguro llega como "tarjeta". */
+  composicion: Composicion;
+  titular: string | null;
+  /** Solo "completa": dónde va el medio. */
+  marco: Marco | null;
+  /** Solo clips: segundo del archivo en el que empieza. */
+  inicioClip: number;
+  clipCorto: ClipCorto;
+  /** Solo "cierre": datos del catálogo. */
+  cierre: {numero: string; nombre: string} | null;
 };
 
 export type PropsVideo = {

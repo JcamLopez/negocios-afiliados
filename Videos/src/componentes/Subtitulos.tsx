@@ -1,17 +1,16 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useMemo} from 'react';
 import {
   interpolate,
   interpolateColors,
   spring,
   useCurrentFrame,
-  useDelayRender,
   useVideoConfig,
 } from 'remotion';
 import {AMARILLO, FUENTE, ZONA_SUBTITULOS} from '../diseno.ts';
-import {fuenteLista} from '../fuente.ts';
 import type {Palabra} from '../tipos.ts';
 import {ajustarBloque} from './ajuste.ts';
 import {crearBloques} from './bloques.ts';
+import {useMedidor} from './useMedidor.ts';
 
 const TAMANO = 84;
 const ESCALA_ACTIVA = 1.1;
@@ -28,18 +27,7 @@ export const Subtitulos: React.FC<Props> = ({palabras, porBloque, mayusculas}) =
   const {fps} = useVideoConfig();
   const bloques = useMemo(() => crearBloques(palabras, porBloque), [palabras, porBloque]);
 
-  // Para medir el texto hay que esperar a la fuente real.
-  const {delayRender, continueRender, cancelRender} = useDelayRender();
-  const [espera] = useState(() => delayRender('Fuente de los subtítulos'));
-  const [medidor, setMedidor] = useState<CanvasRenderingContext2D | null>(null);
-  useEffect(() => {
-    fuenteLista.then(() => {
-      const contexto = document.createElement('canvas').getContext('2d')!;
-      contexto.font = `800 100px ${FUENTE}`;
-      setMedidor(contexto);
-      continueRender(espera);
-    }, cancelRender);
-  }, [espera, continueRender, cancelRender]);
+  const medidor = useMedidor('Fuente de los subtítulos');
 
   const escalaPico = useMemo(() => {
     const rebote = Array.from({length: fps}, (_, f) => spring({frame: f, fps, config: RESORTE}));

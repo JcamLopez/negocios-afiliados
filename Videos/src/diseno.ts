@@ -32,6 +32,21 @@ export const ZONA_TARJETA = {
   alto: SEGURA.alto - BARRA_ALTO - SUBTITULOS_ALTO - SEPARACION * 2,
 };
 
+/** Composiciones con titular: el titular arriba y el producto debajo. */
+export const ZONA_TITULAR = {
+  x: ZONA_TARJETA.x,
+  y: ZONA_TARJETA.y,
+  ancho: ZONA_TARJETA.ancho,
+  alto: 280,
+};
+
+export const ZONA_BAJO_TITULAR = {
+  x: ZONA_TARJETA.x,
+  y: ZONA_TITULAR.y + ZONA_TITULAR.alto + SEPARACION,
+  ancho: ZONA_TARJETA.ancho,
+  alto: ZONA_TARJETA.alto - ZONA_TITULAR.alto - SEPARACION,
+};
+
 export const ZONA_SUBTITULOS = {
   x: SEGURA.x,
   y: SEGURA.y + SEGURA.alto - SUBTITULOS_ALTO,
@@ -43,3 +58,9 @@ export const ZOOM_FINAL = 1.08;
 export const FRAMES_TRANSICION = 8;
 export const AMARILLO = '#FFD700';
 export const FUENTE = 'Montserrat';
+
+/** Identidad editorial de TecnoTop (los mismos tonos de la web). */
+export const NEGRO = '#1C1A17';
+export const ROJO = '#C8102E';
+export const CREMA = '#F5F2EC';
+export const URL_CATALOGO = 'tecnotop.vercel.app';

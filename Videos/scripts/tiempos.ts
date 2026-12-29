@@ -7,7 +7,7 @@ import {ErrorUsuario} from './comun.ts';
 export const ADELANTO_FRAMES = 4;
 const ESCENA_MINIMA = 0.5;
 
-export type EscenaTiempo = {archivo: string; duracion: number | null; desde: string | null};
+export type EscenaTiempo = {archivo: string | null; duracion: number | null; desde: string | null};
 
 /**
  * Deja solo letras y números, en minúsculas y sin acentos (la ñ se conserva).

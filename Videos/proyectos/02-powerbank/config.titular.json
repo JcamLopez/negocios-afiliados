@@ -1,0 +1,21 @@
+{
+  "producto": "Sisdata",
+  "escenas": [
+    { "archivo": "01-gancho", "duracion": 3, "composicion": "titular", "titular": "¿Sin batería a mitad del día?" },
+    { "archivo": "02-frente", "duracion": null },
+    { "archivo": "03-soporte", "duracion": null },
+    { "archivo": "04-estuche", "duracion": null },
+    { "archivo": "05-puertos", "duracion": null },
+    { "archivo": "ref-specs-soporte", "duracion": null },
+    { "archivo": "ref-specs-etiqueta", "duracion": null }
+  ],
+  "musica": {
+    "archivo": null,
+    "volumen": 0.11
+  },
+  "subtitulos": {
+    "palabrasPorBloque": 3,
+    "mayusculas": true,
+    "vocabulario": ["Sisdata", "MagSafe", "USB-C", "SD-H2", "10.000 mAh"]
+  }
+}

@@ -53,3 +53,17 @@ export const ajustarBloque = (anchos: number[], limites: Limites) => {
     if (cabe || tamano <= 1) return {tamano, lineas};
   }
 };
+
+/**
+ * Como ajustarBloque, pero reparte las líneas parejas (para titulares y nombres):
+ * estrecha la caja mientras no cambien el tamaño ni la cantidad de líneas.
+ */
+export const ajustarEquilibrado = (anchos: number[], limites: Limites) => {
+  let mejor = ajustarBloque(anchos, limites);
+  for (let ancho = limites.ancho - 10; ancho > 0; ancho -= 10) {
+    const otro = ajustarBloque(anchos, {...limites, ancho});
+    if (otro.tamano !== mejor.tamano || otro.lineas.length !== mejor.lineas.length) break;
+    mejor = otro;
+  }
+  return mejor;
+};

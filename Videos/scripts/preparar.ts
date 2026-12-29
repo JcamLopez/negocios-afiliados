@@ -12,8 +12,11 @@ import {
 import path from 'node:path';
 import {imageSize} from 'image-size';
 import {ALL_FORMATS, FilePathSource, Input} from 'mediabunny';
-import {FPS} from '../src/diseno.ts';
+import {planClip} from '../src/componentes/clip.ts';
+import {calcularMarco} from '../src/componentes/encuadre.ts';
+import {FPS, ZONA_BAJO_TITULAR, ZONA_TARJETA} from '../src/diseno.ts';
 import type {Escena, Palabra, PropsVideo} from '../src/tipos.ts';
+import {buscarProducto} from './catalogo.ts';
 import {ErrorUsuario, RAIZ, huella, leerJson, type Rutas} from './comun.ts';
 import {leerConfig, type Config} from './config.ts';
 import {calcularInicios} from './tiempos.ts';
@@ -22,6 +25,12 @@ const IMAGENES = ['.jpg', '.jpeg', '.png', '.webp'];
 const EXTENSIONES = [...IMAGENES, '.mp4'];
 const COLA_SEGUNDOS = 0.6;
 const SEGUNDOS_POR_ESCENA_SIN_VOZ = 3;
+/** Ampliación a partir de la cual una foto a pantalla completa puede verse borrosa. */
+const AMPLIACION_MAXIMA = 2.5;
+/** Un clip que se ve más veces que esto ya cansa. */
+const REPETICIONES_MAXIMAS = 2;
+/** Lo mínimo que debe quedar de un clip después de "inicioClip". */
+const RESTO_MINIMO_CLIP = 0.5;
 
 export type ArchivoSubtitulos = {
   /** sha256 de la voz.mp3 transcrita: detecta subtítulos de un audio anterior. */
@@ -112,6 +121,8 @@ type Opciones = {
   guias?: boolean;
   /** Ya leída por quien llama; así los avisos no se repiten. */
   config?: Config;
+  /** Solo para las pruebas: otro productos.json. */
+  catalogo?: string;
 };
 
 /**
@@ -119,7 +130,11 @@ type Opciones = {
  * y escribe las props que lee Remotion.
  */
 export const preparar = async (rutas: Rutas, opciones: Opciones) => {
-  const {estricto, guias = false, config = leerConfig(rutas)} = opciones;
+  const {estricto, guias = false, config = leerConfig(rutas), catalogo} = opciones;
+  // Se consulta antes de copiar nada: sin producto no hay cierre.
+  const cierre = config.escenas.some((e) => e.composicion === 'cierre')
+    ? buscarProducto(rutas.slug, catalogo)
+    : null;
   const faltantes: string[] = [];
   const usados = new Map<string, string>();
   const publicar = (origen: string, nombre: string) => {
@@ -129,10 +144,13 @@ export const preparar = async (rutas: Rutas, opciones: Opciones) => {
 
   const medios = await Promise.all(
     config.escenas.map(async ({archivo: nombre}) => {
+      const sinMedio = {archivo: null, tipo: 'imagen' as const, ancho: 4, alto: 5, duracionClip: null};
+      // Un cierre sin foto no busca ningún archivo.
+      if (nombre === null) return {...sinMedio, nombre: 'cierre'};
       const archivo = buscarMedio(rutas.assets, nombre);
       if (!archivo) {
         faltantes.push(`assets/${nombre}${path.extname(nombre) ? '' : ' (.jpg, .png, .webp o .mp4)'}`);
-        return {nombre, archivo: null, tipo: 'imagen' as const, ancho: 4, alto: 5, duracionClip: null};
+        return {...sinMedio, nombre};
       }
       const ruta = path.join(rutas.assets, archivo);
       return {nombre, archivo: publicar(ruta, `escenas/${archivo}`), ...(await medir(ruta))};
@@ -191,12 +209,66 @@ export const preparar = async (rutas: Rutas, opciones: Opciones) => {
     const sinAnclas = config.escenas.map((e) => ({...e, desde: null}));
     inicios = calcularInicios(sinAnclas, palabras, total, nombreConfig);
   }
-  const escenas = medios.map((medio, i): Escena => ({
-    ...medio,
-    inicioFrame: inicios[i]!,
+  const escenas = medios.map((medio, i): Escena => {
+    const pedida = config.escenas[i]!;
+    const campo = `${nombreConfig}: escenas[${i}]`;
+    const inicioFrame = inicios[i]!;
     // La última escena siempre llega hasta el final del video.
-    duracionFrames: (inicios[i + 1] ?? duracionFrames) - inicios[i]!,
-  }));
+    const largo = (inicios[i + 1] ?? duracionFrames) - inicioFrame;
+    let {composicion} = pedida;
+    let marco: Escena['marco'] = null;
+
+    if (composicion === 'completa') {
+      const zona = pedida.titular ? ZONA_BAJO_TITULAR : ZONA_TARJETA;
+      if (medio.archivo && pedida.encuadre) marco = calcularMarco(medio, pedida.encuadre, zona);
+      if (!marco) {
+        composicion = pedida.titular ? 'titular' : 'tarjeta';
+        const motivo = !medio.archivo
+          ? 'falta el archivo'
+          : !pedida.encuadre
+            ? 'falta "encuadre" (no se sabe dónde está el producto)'
+            : 'el producto no cabe en la zona segura al cubrir la pantalla';
+        console.warn(`⚠ ${campo}: ${motivo}; se usa la composición "${composicion}".`);
+      } else if (marco.ancho / medio.ancho > AMPLIACION_MAXIMA) {
+        console.warn(
+          `⚠ ${campo}: "${medio.nombre}" se amplía ${(marco.ancho / medio.ancho).toFixed(1)} veces; puede verse borroso.`,
+        );
+      }
+    }
+
+    const inicioClip = pedida.inicioClip ?? 0;
+    if (medio.archivo && medio.tipo === 'imagen' && pedida.inicioClip !== null) {
+      throw new ErrorUsuario(`${campo}.inicioClip solo sirve para clips MP4; "${medio.nombre}" es una foto.`);
+    }
+    if (medio.tipo === 'video') {
+      const dura = medio.duracionClip ?? 0;
+      if (inicioClip > 0 && dura - inicioClip < RESTO_MINIMO_CLIP) {
+        throw new ErrorUsuario(
+          `${campo}.inicioClip (${inicioClip} s) no es compatible con "${medio.nombre}", que dura ` +
+            `${dura.toFixed(2)} s: deben quedar al menos ${RESTO_MINIMO_CLIP} s.`,
+        );
+      }
+      const plan = planClip(dura, inicioClip, largo, FPS);
+      const disponible = `${(plan.largo / FPS).toFixed(1)} s para una escena de ${(largo / FPS).toFixed(1)} s`;
+      if (pedida.clipCorto === 'repetir' && plan.veces > REPETICIONES_MAXIMAS) {
+        console.warn(`⚠ ${campo}: el clip se repite ${plan.veces} veces (${disponible}).`);
+      } else if (pedida.clipCorto === 'congelar' && largo - plan.largo > FPS) {
+        console.warn(`⚠ ${campo}: el clip queda congelado más de 1 s (${disponible}).`);
+      }
+    }
+
+    return {
+      ...medio,
+      inicioFrame,
+      duracionFrames: largo,
+      composicion,
+      titular: pedida.titular,
+      marco,
+      inicioClip,
+      clipCorto: pedida.clipCorto,
+      cierre: composicion === 'cierre' ? cierre : null,
+    };
+  });
 
   const props: PropsVideo = {
     duracionFrames,

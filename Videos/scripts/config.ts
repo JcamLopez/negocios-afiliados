@@ -1,9 +1,28 @@
 import path from 'node:path';
+import type {ClipCorto} from '../src/componentes/clip.ts';
+import type {Encuadre} from '../src/componentes/encuadre.ts';
+import type {Composicion} from '../src/tipos.ts';
 import {ErrorUsuario, leerJson, type Rutas} from './comun.ts';
+
+export type EscenaConfig = {
+  /** null solo en un "cierre" sin foto. */
+  archivo: string | null;
+  duracion: number | null;
+  desde: string | null;
+  composicion: Composicion;
+  titular: string | null;
+  encuadre: Encuadre | null;
+  inicioClip: number | null;
+  clipCorto: ClipCorto;
+};
+
+const COMPOSICIONES: Composicion[] = ['tarjeta', 'completa', 'titular', 'cierre'];
+export const TITULAR_MAXIMO = 60;
+export const PALABRA_MAXIMA = 20;
 
 export type Config = {
   producto: string;
-  escenas: {archivo: string; duracion: number | null; desde: string | null}[];
+  escenas: EscenaConfig[];
   musica: {archivo: string | null; volumen: number};
   subtitulos: {palabrasPorBloque: number; mayusculas: boolean; vocabulario: string[]};
   audio: {normalizar: boolean; lufs: number; picoMaximo: number};
@@ -11,7 +30,8 @@ export type Config = {
 
 const CAMPOS = {
   config: ['producto', 'escenas', 'musica', 'subtitulos', 'audio'],
-  escena: ['archivo', 'duracion', 'desde'],
+  escena: ['archivo', 'duracion', 'desde', 'composicion', 'titular', 'encuadre', 'inicioClip', 'clipCorto'],
+  encuadre: ['x', 'y', 'ancho', 'alto', 'fondo'],
   musica: ['archivo', 'volumen'],
   subtitulos: ['palabrasPorBloque', 'mayusculas', 'vocabulario'],
   audio: ['normalizar', 'lufs', 'picoMaximo'],
@@ -28,7 +48,10 @@ export const camposDesconocidos = (datos: unknown): string[] => {
   const escenas = Array.isArray(datos.escenas) ? datos.escenas : [];
   return [
     ...sobran(datos, CAMPOS.config, ''),
-    ...escenas.flatMap((e, i) => sobran(e, CAMPOS.escena, `escenas[${i}].`)),
+    ...escenas.flatMap((e, i) => [
+      ...sobran(e, CAMPOS.escena, `escenas[${i}].`),
+      ...sobran(esObjeto(e) ? e.encuadre : null, CAMPOS.encuadre, `escenas[${i}].encuadre.`),
+    ]),
     ...sobran(datos.musica, CAMPOS.musica, 'musica.'),
     ...sobran(datos.subtitulos, CAMPOS.subtitulos, 'subtitulos.'),
     ...sobran(datos.audio, CAMPOS.audio, 'audio.'),
@@ -61,8 +84,15 @@ export const leerConfig = (rutas: Rutas): Config => {
 
   const escenas = datos.escenas.map((valor: unknown, i) => {
     const escena = objeto(valor, `escenas[${i}]`);
-    const archivo = escena.archivo;
-    if (typeof archivo !== 'string' || !archivo || /[\\/]/.test(archivo)) {
+    const composicion = (escena.composicion ?? 'tarjeta') as Composicion;
+    if (!COMPOSICIONES.includes(composicion)) {
+      return falla(`escenas[${i}].composicion debe ser ${COMPOSICIONES.map((c) => `"${c}"`).join(', ')}`);
+    }
+    const archivo = escena.archivo ?? null;
+    if (
+      !(archivo === null && composicion === 'cierre') &&
+      (typeof archivo !== 'string' || !archivo || /[\\/]/.test(archivo))
+    ) {
       return falla(`escenas[${i}].archivo debe ser un nombre dentro de assets/, sin carpetas`);
     }
     const duracion = escena.duracion ?? null;
@@ -73,7 +103,68 @@ export const leerConfig = (rutas: Rutas): Config => {
     if (desde !== null && (typeof desde !== 'string' || !/[\p{L}\p{N}]/u.test(desde))) {
       return falla(`escenas[${i}].desde debe ser una frase que se diga en la voz`);
     }
-    return {archivo, duracion, desde};
+
+    const titular = escena.titular ?? null;
+    if (titular !== null) {
+      if (composicion !== 'titular' && composicion !== 'completa') {
+        return falla(`escenas[${i}].titular solo se muestra con "composicion": "titular" o "completa"`);
+      }
+      if (typeof titular !== 'string' || !titular.trim()) {
+        return falla(`escenas[${i}].titular debe ser un texto`);
+      }
+      const palabra = titular.split(/\s+/).find((p) => p.length > PALABRA_MAXIMA);
+      if (titular.trim().length > TITULAR_MAXIMO || palabra) {
+        return falla(
+          `escenas[${i}].titular es demasiado largo: máximo ${TITULAR_MAXIMO} caracteres y ` +
+            `${PALABRA_MAXIMA} por palabra`,
+        );
+      }
+    } else if (composicion === 'titular') {
+      return falla(`escenas[${i}].titular es obligatorio en la composición "titular"`);
+    }
+
+    let encuadre: Encuadre | null = null;
+    if (escena.encuadre !== undefined && escena.encuadre !== null) {
+      if (composicion !== 'completa') {
+        return falla(`escenas[${i}].encuadre solo se usa con "composicion": "completa"`);
+      }
+      const e = objeto(escena.encuadre, `escenas[${i}].encuadre`);
+      const {x, y, ancho, alto} = e;
+      const proporcion = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
+      if (
+        !proporcion(x) || !proporcion(y) || !proporcion(ancho) || !proporcion(alto) ||
+        ancho === 0 || alto === 0 || x + ancho > 1.0001 || y + alto > 1.0001
+      ) {
+        return falla(
+          `escenas[${i}].encuadre necesita x, y, ancho y alto entre 0 y 1, sin salirse de la imagen`,
+        );
+      }
+      const fondo = e.fondo ?? null;
+      if (fondo !== null && (typeof fondo !== 'string' || !/^#[0-9a-f]{6}$/i.test(fondo))) {
+        return falla(`escenas[${i}].encuadre.fondo debe ser un color como "#ffffff"`);
+      }
+      encuadre = {x, y, ancho, alto, fondo};
+    }
+
+    const inicioClip = escena.inicioClip ?? null;
+    if (inicioClip !== null && (typeof inicioClip !== 'number' || !(inicioClip >= 0))) {
+      return falla(`escenas[${i}].inicioClip debe ser un número de segundos desde 0`);
+    }
+    const clipCorto = (escena.clipCorto ?? 'repetir') as ClipCorto;
+    if (clipCorto !== 'repetir' && clipCorto !== 'congelar') {
+      return falla(`escenas[${i}].clipCorto debe ser "repetir" o "congelar"`);
+    }
+
+    return {
+      archivo: archivo as string | null,
+      duracion,
+      desde,
+      composicion,
+      titular: typeof titular === 'string' ? titular.trim() : null,
+      encuadre,
+      inicioClip,
+      clipCorto,
+    };
   });
 
   const pista = musica.archivo || null;

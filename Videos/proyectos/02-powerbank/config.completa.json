@@ -1,0 +1,27 @@
+{
+  "producto": "Sisdata",
+  "escenas": [
+    { "archivo": "01-gancho", "duracion": 3 },
+    { "archivo": "02-frente", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.03, "y": 0.03, "ancho": 0.935, "alto": 0.93, "fondo": "#ffffff" } },
+    { "archivo": "03-soporte", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.03, "y": 0.03, "ancho": 0.95, "alto": 0.945, "fondo": "#ffffff" } },
+    { "archivo": "04-estuche", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.02, "y": 0.02, "ancho": 0.965, "alto": 0.97, "fondo": "#ffffff" } },
+    { "archivo": "05-puertos", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.04, "y": 0.035, "ancho": 0.925, "alto": 0.95, "fondo": "#ffffff" } },
+    { "archivo": "ref-specs-soporte", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.025, "y": 0.03, "ancho": 0.945, "alto": 0.95, "fondo": "#ffffff" } },
+    { "archivo": "ref-specs-etiqueta", "duracion": null, "composicion": "completa",
+      "encuadre": { "x": 0.02, "y": 0.005, "ancho": 0.96, "alto": 0.975, "fondo": "#ffffff" } }
+  ],
+  "musica": {
+    "archivo": null,
+    "volumen": 0.11
+  },
+  "subtitulos": {
+    "palabrasPorBloque": 3,
+    "mayusculas": true,
+    "vocabulario": ["Sisdata", "MagSafe", "USB-C", "SD-H2", "10.000 mAh"]
+  }
+}
