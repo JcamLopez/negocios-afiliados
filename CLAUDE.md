@@ -21,6 +21,7 @@ Videos/
   scripts/                   comandos de npm
   src/                       plantilla de Remotion, común a todos los videos
     diseno.ts                medidas, zonas seguras y colores
+    componentes/             escenas (tarjeta, completa, titular, cierre) y subtítulos
   .cache/                    whisper.cpp, modelo y temporales (fuera de Git)
 ```
 
@@ -54,16 +55,39 @@ producto.
 
 ## Agregar un producto
 
-Primero, el guion según `ESTANDAR-GUIONES.md`.
+Antes de empezar:
+
+- El producto tiene `numero` y `nombre` en `Web/productos.json`. Ese número es el
+  prefijo del slug, el que dice la voz y el que muestra el cierre. Debe estar publicado
+  en el catálogo antes de publicar el video.
+- Primero, el guion según `ESTANDAR-GUIONES.md`.
 
 1. Crear `proyectos/<NN-producto>/assets/`. Slug en minúsculas, con número y guiones.
 2. Copiar de `01-ticnote` solo `config.json` y `README-publicacion.txt`
    (no `assets/` ni `subtitulos.json`), y cambiar `producto` y `escenas`.
-3. Poner en `assets/` la `voz.mp3` de ElevenLabs y un archivo por escena.
-4. `npm run subtitulos -- <slug>` y corregir los `texto` mal escritos, sobre todo marcas.
-5. `npm run dev -- <slug>` para revisar.
-6. `npm run render -- <slug>`.
-7. Completar `README-publicacion.txt`.
+3. Poner en `assets/` la `voz.mp3` de ElevenLabs y el archivo de cada escena (en el
+   cierre es opcional).
+4. `npm run subtitulos -- <slug>` y corregir los `texto` mal escritos, sobre todo
+   marcas, cifras y siglas.
+5. Con las frases ya en `subtitulos.json`, anclar las escenas con `desde` para que lo
+   que se ve coincida con lo que se dice. Terminar con una escena `cierre` anclada a la
+   primera frase del CTA. Titular, pantalla completa y clips son opcionales (ver abajo).
+6. `npm run dev -- <slug> --guias` para revisar, sin ignorar los avisos de la consola.
+7. `npm run render -- <slug>`.
+8. Completar `README-publicacion.txt`, con el aviso de afiliado al principio, y
+   ejecutar `npm test`.
+
+Ejemplo de `escenas` para un producto nuevo (las frases deben ser las de su voz):
+
+```json
+"escenas": [
+  { "archivo": "01-gancho", "duracion": null, "composicion": "titular",
+    "titular": "¿Olvidas lo que se dijo?" },
+  { "archivo": "02-producto", "duracion": null, "desde": "Es la" },
+  { "archivo": "03-uso", "duracion": null, "desde": "Sirve para" },
+  { "composicion": "cierre", "desde": "Te interesa" }
+]
+```
 
 Si cambia `voz.mp3`, hay que repetir el paso 4: el render se detiene si los
 subtítulos son de otro audio. La versión previa queda en `subtitulos.anterior.json`.
@@ -72,6 +96,9 @@ subtítulos son de otro audio. La versión previa queda en `subtitulos.anterior.
 
 - `producto`: nombre exacto de la marca; ayuda a la transcripción a escribirlo bien.
 - `escenas[].archivo`: nombre en `assets/`. Sin extensión acepta cualquier formato admitido.
+  Solo un cierre puede omitirlo.
+- `escenas[].composicion`, `titular`, `encuadre`, `inicioClip`, `clipCorto`: opcionales
+  (ver "Composiciones" y "Clips").
 - `escenas[].duracion`: segundos, o `null` para repartir el tiempo restante por igual.
   La duración total sale de `voz.mp3`.
 - `escenas[].desde`: opcional; frase de la voz con la que entra la escena (ver abajo).
@@ -102,6 +129,115 @@ Un campo desconocido no detiene nada, pero se avisa con su ruta (`escenas[2].dur
 - Cada escena dura al menos 0.5 s.
 - `render` se detiene ante un ancla inválida; `dev` avisa y muestra el video sin anclas.
 - Sin ningún `desde`, los tiempos son los de siempre.
+
+## Composiciones
+
+`escenas[].composicion` es opcional. Sin ella la escena es `tarjeta`, como siempre.
+
+| Valor | Qué muestra | Campos |
+|---|---|---|
+| `tarjeta` | Medio completo en una tarjeta, sobre fondo desenfocado | `archivo` |
+| `completa` | Medio a pantalla completa | `archivo`, `encuadre`, `titular` opcional |
+| `titular` | Titular arriba y tarjeta más pequeña debajo | `archivo`, `titular` |
+| `cierre` | Marca, `#02`, nombre y dirección del catálogo | `archivo` opcional |
+
+Todas admiten `duracion` y `desde`, y la misma transición de 8 frames.
+
+### Titular
+
+```json
+{ "archivo": "01-gancho", "composicion": "titular", "titular": "¿Sin batería a mitad del día?" }
+```
+
+- Solo en `titular` (obligatorio) y `completa` (opcional). En otra es un error.
+- Máximo 60 caracteres y 20 por palabra; conviene de 3 a 7 palabras. Se escribe en
+  mayúsculas, hasta en 3 líneas parejas, y la letra se reduce si hace falta.
+- Caja crema, texto negro y filete rojo, en la parte alta de la zona segura. Está
+  visible desde el primer fotograma: en la primera escena sirve como gancho.
+- Es una afirmación más: se verifica como el guion (`ESTANDAR-GUIONES.md`).
+
+### Pantalla completa
+
+```json
+{ "archivo": "03-soporte", "composicion": "completa",
+  "encuadre": { "x": 0.03, "y": 0.03, "ancho": 0.95, "alto": 0.945, "fondo": "#ffffff" } }
+```
+
+`encuadre` solo se admite en `completa` (en otra es un error) y dice **dónde está el producto** en el archivo original: `x`, `y` (esquina
+superior izquierda), `ancho` y `alto`, de 0 a 1. Ese área queda entera dentro de la
+zona segura, por encima de los subtítulos, incluso con el zoom al máximo. El medio
+nunca se deforma. El área debe abarcar todo el producto: el programa no lo comprueba.
+
+El recurso sirve si cumple una de estas dos condiciones:
+
+1. **Sin `fondo`** (el medio cubre la pantalla y se recorta solo el contexto): el
+   producto es pequeño y está bien situado. En una foto o clip 9:16, que no se puede
+   desplazar, el área con su zoom (crece un 8 % desde su centro) debe quedar entre
+   x 0.15 y 0.85, y entre y 0.14 y 0.63 (desde 0.30 con titular). Eso da como mucho un
+   64 % del ancho y un 45 % del alto (30 % con titular).
+2. **Con `fondo`** (foto de estudio): el fondo es de un solo color y `fondo` es
+   exactamente ese color (`#rrggbb`). La foto se reduce lo necesario y el hueco se
+   rellena. Si el fondo no es uniforme, se verán sus bordes.
+
+Si no hay encuadre seguro, la escena usa `tarjeta` (o `titular`, si lo tiene) y se
+avisa; el render no se detiene. También se avisa si la foto se amplía más de 2,5 veces.
+Las fotos de la Power Bank son recortes ajustados: a pantalla completa solo sirven con
+`fondo`, y `01-gancho` (fondo degradado) se queda en `tarjeta` o `titular`.
+
+### Cierre comercial
+
+```json
+{ "archivo": "02-frente", "composicion": "cierre", "desde": "Revisa los detalles" }
+```
+
+- El número y el nombre salen de `Web/productos.json`, por el prefijo del slug
+  (`02-powerbank` → `"numero": "02"`). Debe haber exactamente un producto con ese
+  número y con `nombre`; si no, se detiene. Sin cierre no se exige nada.
+- La dirección es `tecnotop.vercel.app` (`src/diseno.ts`). No pide tocar ningún enlace.
+- Va sobre fondo negro, por encima de los subtítulos. `archivo` añade la foto pequeña
+  y completa; sin él, el número se ve más grande.
+- Sincronizarlo con la frase del CTA mediante `desde`. Al anclar, las escenas `null`
+  anteriores se redistribuyen: para no moverlas, fijar sus `duracion` y dejar `null`
+  la que precede al cierre (ver `02-powerbank/config.cierre.json`).
+
+## Clips
+
+`archivo` puede ser un `.mp4` en cualquier composición. Van siempre sin audio.
+
+```json
+{ "archivo": "04-uso", "inicioClip": 1.5, "clipCorto": "congelar" }
+```
+
+- `inicioClip`: segundo del archivo en el que empieza. Deben quedar al menos 0.5 s;
+  en una foto es un error.
+- `clipCorto`: si el clip es más corto que la escena, `repetir` (por defecto, vuelve a
+  `inicioClip`) o `congelar` el último fotograma.
+- Se avisa si un clip se repite más de 2 veces o queda congelado más de 1 s.
+- Cada clip se decodifica una sola vez: en `tarjeta` y `titular`, el fondo desenfocado
+  copia los fotogramas de la tarjeta.
+
+## Variantes de prueba de 02-powerbank
+
+```
+npm run dev    -- 02-powerbank --variante=titular --guias
+npm run render -- 02-powerbank --variante=titular    # gancho con titular
+npm run render -- 02-powerbank --variante=completa   # escenas 2 a 7 a pantalla completa
+npm run render -- 02-powerbank --variante=cierre     # cierre #02 anclado al CTA
+```
+
+Son pruebas técnicas, **no videos para publicar**: la voz no dice el número del
+producto y termina en "enlace del perfil".
+
+## Limitaciones conocidas
+
+- El encuadre se indica a mano; no hay detección del producto.
+- Un clip 9:16 sin margen no se puede desplazar en `completa`: el producto debe estar
+  ya dentro de la zona segura.
+- Titulares y cierre usan Montserrat ExtraBold, la única fuente del motor.
+- El cierre no sustituye a la voz: el número también se dice y va en la descripción.
+- `dev` no vigila `Web/productos.json`: si cambia, reiniciar la vista previa.
+- Los MP4 publicados de `01-ticnote` y `02-powerbank` son anteriores al ajuste de
+  subtítulos de la Fase 1: volver a renderizarlos cambia el reparto en líneas.
 
 ## Normalización del audio
 
@@ -146,10 +282,13 @@ plataforma: lo que no se sabe queda vacío. Los decimales van con punto.
 
 - 1080x1920, 30 fps.
 - Zonas prohibidas para texto y producto: 12% superior, 22% inferior y 15% derecho.
-  Solo el fondo desenfocado puede ocuparlas. El margen izquierdo iguala al derecho
-  para mantener todo centrado.
+  Solo los elementos de contexto pueden ocuparlas: el fondo desenfocado y, en
+  `completa`, el resto del medio, su color de fondo y los degradados. El margen
+  izquierdo iguala al derecho para mantener todo centrado.
 - Toda posición sale de `src/diseno.ts`; no escribir medidas sueltas en componentes.
-- Fondo: el mismo medio a pantalla completa, `blur(25px)` y oscurecido al 50%. Sin bordes negros.
+- Fondo de `tarjeta` y `titular`: el mismo medio a pantalla completa, `blur(25px)` y
+  oscurecido al 50%. Sin bordes negros.
+- Titular y cierre: negro `#1C1A17`, rojo `#C8102E` y crema `#F5F2EC`.
 - Tarjeta: radio 28px, sombra suave, zoom de 1 a 1.08. El producto nunca se recorta,
   y la tarjeta sigue dentro de la zona segura con el zoom al máximo.
 - Subtítulos: Montserrat ExtraBold, 2 o 3 palabras, borde negro grueso, palabra
