@@ -7,6 +7,7 @@ hechos con Remotion. Todo el contenido y la comunicación van en español.
 
 ```
 Videos/
+  ESTANDAR-GUIONES.md        cómo redactar los guiones (lectura obligatoria)
   proyectos/<slug>/
     config.json              escenas, música, subtítulos y audio
     config.<variante>.json   opcional: versión alternativa para un experimento
@@ -43,7 +44,17 @@ npm run render -- <slug> --variante=b   exportar a out/<slug>-b.mp4
 La primera ejecución de `subtitulos` en un equipo descarga 1,6 GB. Después
 funciona sin internet y sin costo.
 
+## Guiones
+
+**Antes de redactar o proponer un guion es obligatorio leer
+`Videos/ESTANDAR-GUIONES.md`** y cumplirlo. Su lista de verificación se repasa antes de
+generar la voz en ElevenLabs. Todos los videos nuevos se generan según ese estándar. Todo
+guion cierra con TecnoTop, su catálogo (https://tecnotop.vercel.app/) y el número del
+producto.
+
 ## Agregar un producto
+
+Primero, el guion según `ESTANDAR-GUIONES.md`.
 
 1. Crear `proyectos/<NN-producto>/assets/`. Slug en minúsculas, con número y guiones.
 2. Copiar de `01-ticnote` solo `config.json` y `README-publicacion.txt`
