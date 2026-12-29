@@ -3,4 +3,4 @@ import montserrat800 from '@fontsource/montserrat/files/montserrat-latin-800-nor
 import {FUENTE} from './diseno.ts';
 
 // Se empaqueta desde node_modules: el render no depende de internet.
-loadFont({family: FUENTE, url: montserrat800, weight: '800'});
+export const fuenteLista = loadFont({family: FUENTE, url: montserrat800, weight: '800'});

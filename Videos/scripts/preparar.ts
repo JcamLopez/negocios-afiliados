@@ -15,7 +15,8 @@ import {ALL_FORMATS, FilePathSource, Input} from 'mediabunny';
 import {FPS} from '../src/diseno.ts';
 import type {Escena, Palabra, PropsVideo} from '../src/tipos.ts';
 import {ErrorUsuario, RAIZ, huella, leerJson, type Rutas} from './comun.ts';
-import {leerConfig} from './config.ts';
+import {leerConfig, type Config} from './config.ts';
+import {calcularInicios} from './tiempos.ts';
 
 const IMAGENES = ['.jpg', '.jpeg', '.png', '.webp'];
 const EXTENSIONES = [...IMAGENES, '.mp4'];
@@ -82,19 +83,6 @@ const medir = async (ruta: string): Promise<Pick<Escena, 'tipo' | 'ancho' | 'alt
   }
 };
 
-/** Reparte el video: respeta las duraciones fijas y divide el resto en partes iguales. */
-const repartir = (duraciones: (number | null)[], total: number, config: string): number[] => {
-  const fijo = duraciones.reduce<number>((suma, d) => suma + (d ?? 0), 0);
-  const libres = duraciones.filter((d) => d === null).length;
-  const cadaUna = libres ? (total - fijo) / libres : 0;
-  if (libres ? cadaUna < 0.5 : fijo - (duraciones.at(-1) ?? 0) > total - 0.5) {
-    throw new ErrorUsuario(
-      `Las duraciones fijas de ${config} no caben en el video (${total.toFixed(1)} s según voz.mp3).`,
-    );
-  }
-  return duraciones.map((d) => d ?? cadaUna);
-};
-
 const leerSubtitulos = (rutas: Rutas): ArchivoSubtitulos => {
   const datos = leerJson(rutas.subtitulos) as Partial<ArchivoSubtitulos>;
   const valido =
@@ -122,14 +110,16 @@ type Opciones = {
   /** Render: lo que falta es un error. En dev solo se avisa. */
   estricto: boolean;
   guias?: boolean;
+  /** Ya leída por quien llama; así los avisos no se repiten. */
+  config?: Config;
 };
 
 /**
  * Valida el proyecto, copia a .cache/ únicamente los archivos que usa el video
  * y escribe las props que lee Remotion.
  */
-export const preparar = async (rutas: Rutas, {estricto, guias = false}: Opciones) => {
-  const config = leerConfig(rutas);
+export const preparar = async (rutas: Rutas, opciones: Opciones) => {
+  const {estricto, guias = false, config = leerConfig(rutas)} = opciones;
   const faltantes: string[] = [];
   const usados = new Map<string, string>();
   const publicar = (origen: string, nombre: string) => {
@@ -189,13 +179,18 @@ export const preparar = async (rutas: Rutas, {estricto, guias = false}: Opciones
   }
 
   const duracionFrames = Math.ceil(total * FPS);
-  const segundos = repartir(config.escenas.map((e) => e.duracion), total, path.basename(rutas.config));
-  let acumulado = 0;
-  const inicios = segundos.map((s) => {
-    const inicio = Math.round(acumulado * FPS);
-    acumulado += s;
-    return inicio;
-  });
+  const nombreConfig = path.basename(rutas.config);
+  let inicios: number[];
+  try {
+    inicios = calcularInicios(config.escenas, palabras, total, nombreConfig);
+  } catch (error) {
+    if (estricto || !(error instanceof ErrorUsuario) || !config.escenas.some((e) => e.desde !== null)) {
+      throw error;
+    }
+    console.warn(`\n⚠ Vista previa sin anclas "desde":\n  ${error.message}\n`);
+    const sinAnclas = config.escenas.map((e) => ({...e, desde: null}));
+    inicios = calcularInicios(sinAnclas, palabras, total, nombreConfig);
+  }
   const escenas = medios.map((medio, i): Escena => ({
     ...medio,
     inicioFrame: inicios[i]!,

@@ -75,16 +75,17 @@ export const leerArgumentos = (args: string[], env: NodeJS.ProcessEnv = {}) => {
   return {slug, variante};
 };
 
-const variantesDe = (slug: string) =>
-  readdirSync(path.join(PROYECTOS, slug))
+const variantesDe = (proyectos: string, slug: string) =>
+  readdirSync(path.join(proyectos, slug))
     .map((archivo) => /^config\.(.+)\.json$/.exec(archivo)?.[1])
     .filter((v): v is string => v !== undefined && NOMBRE_VARIANTE.test(v));
 
 export const resolverProyecto = (
   comando: string,
   {slug, variante}: ReturnType<typeof leerArgumentos>,
+  proyectos = PROYECTOS,
 ): Rutas => {
-  const disponibles = readdirSync(PROYECTOS, {withFileTypes: true})
+  const disponibles = readdirSync(proyectos, {withFileTypes: true})
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
   if (!slug || !disponibles.includes(slug)) {
@@ -95,7 +96,7 @@ export const resolverProyecto = (
     );
   }
   if (variante !== null) {
-    const variantes = variantesDe(slug);
+    const variantes = variantesDe(proyectos, slug);
     if (!variantes.includes(variante)) {
       throw new ErrorUsuario(
         `No existe proyectos/${slug}/config.${variante}.json\n` +
@@ -103,16 +104,19 @@ export const resolverProyecto = (
       );
     }
   }
-  // Un proyecto "x-b" y la variante "b" de "x" exportarían el mismo out/x-b.mp4.
-  const nombre = variante === null ? slug : `${slug}-${variante}`;
-  const choca =
-    variante === null
-      ? disponibles.some((p) => slug.startsWith(`${p}-`) && variantesDe(p).includes(slug.slice(p.length + 1)))
-      : disponibles.includes(nombre);
-  if (choca) {
-    throw new ErrorUsuario(
-      `out/${nombre}.mp4 le correspondería a un proyecto y a una variante. Cambia el nombre de la variante.`,
-    );
+  // out/<slug>-<variante>.mp4 puede coincidir entre proyectos: "x" + "pro-b" y "x-pro" + "b".
+  const nombreSalida = (s: string, v: string | null) => (v === null ? s : `${s}-${v}`);
+  const nombre = nombreSalida(slug, variante);
+  const describir = (s: string, v: string | null) =>
+    v === null ? `el proyecto "${s}"` : `la variante "${v}" de "${s}"`;
+  for (const otro of disponibles) {
+    for (const v of [null, ...variantesDe(proyectos, otro)]) {
+      if ((otro === slug && v === variante) || nombreSalida(otro, v) !== nombre) continue;
+      throw new ErrorUsuario(
+        `out/${nombre}.mp4 le correspondería a ${describir(slug, variante)} y a ${describir(otro, v)}. ` +
+          'Cambia el nombre de una de las variantes.',
+      );
+    }
   }
   return rutasDe(slug, variante);
 };
@@ -136,7 +140,8 @@ export const huella = (ruta: string) =>
   createHash('sha256').update(readFileSync(ruta)).digest('hex');
 
 export const correr = (programa: string, args: string[], silencioso = false) =>
-  new Promise<void>((resolve, reject) => {
+  // Con `silencioso` devuelve lo que el programa escribió en stderr.
+  new Promise<string>((resolve, reject) => {
     const hijo = spawn(programa, args, {
       cwd: RAIZ,
       stdio: silencioso ? ['ignore', 'ignore', 'pipe'] : 'inherit',
@@ -146,7 +151,7 @@ export const correr = (programa: string, args: string[], silencioso = false) =>
     hijo.on('error', reject);
     hijo.on('close', (codigo) =>
       codigo === 0
-        ? resolve()
+        ? resolve(errores)
         : reject(
             new ErrorUsuario(
               `${path.basename(programa)} terminó con código ${codigo}\n${errores.slice(-2000)}`,

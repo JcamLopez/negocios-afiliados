@@ -1,0 +1,22 @@
+{
+  "producto": "Sisdata",
+  "escenas": [
+    { "archivo": "01-gancho", "duracion": null },
+    { "archivo": "02-frente", "desde": "Esta Powerbank" },
+    { "archivo": "03-soporte", "desde": "soporte plegable" },
+    { "archivo": "05-puertos", "desde": "puerto USB-C" },
+    { "archivo": "04-estuche", "desde": "estuche con cable" },
+    { "archivo": "ref-specs-etiqueta", "desde": "En la etiqueta" },
+    { "archivo": "ref-specs-soporte", "duracion": null },
+    { "archivo": "01-gancho", "desde": "Revisa los detalles" }
+  ],
+  "musica": {
+    "archivo": null,
+    "volumen": 0.11
+  },
+  "subtitulos": {
+    "palabrasPorBloque": 3,
+    "mayusculas": true,
+    "vocabulario": ["Sisdata", "MagSafe", "USB-C", "SD-H2", "10.000 mAh"]
+  }
+}

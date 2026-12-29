@@ -8,14 +8,14 @@ hechos con Remotion. Todo el contenido y la comunicación van en español.
 ```
 Videos/
   proyectos/<slug>/
-    config.json              escenas, música y subtítulos
+    config.json              escenas, música, subtítulos y audio
     config.<variante>.json   opcional: versión alternativa para un experimento
     README-publicacion.txt   título, descripción, hashtags y aviso de afiliado
     subtitulos.json          generado; se puede corregir a mano
     assets/                  voz.mp3 + imágenes (.jpg .png .webp) y clips (.mp4)
   musica/                    pistas compartidas
   out/                       <slug>.mp4 y <slug>-<variante>.mp4 (fuera de Git)
-  pruebas/                   pruebas de regresión (npm test)
+  pruebas/                   pruebas unitarias y de regresión (npm test)
   experimentos.csv           métricas de cada publicación
   scripts/                   comandos de npm
   src/                       plantilla de Remotion, común a todos los videos
@@ -63,10 +63,43 @@ subtítulos son de otro audio. La versión previa queda en `subtitulos.anterior.
 - `escenas[].archivo`: nombre en `assets/`. Sin extensión acepta cualquier formato admitido.
 - `escenas[].duracion`: segundos, o `null` para repartir el tiempo restante por igual.
   La duración total sale de `voz.mp3`.
+- `escenas[].desde`: opcional; frase de la voz con la que entra la escena (ver abajo).
 - `musica.archivo`: `null`, `"musica/<pista>.mp3"` o `"assets/musica.mp3"`.
 - `musica.volumen`: entre 0.10 y 0.12. El fade-out final es automático.
 - `subtitulos.palabrasPorBloque`: 2 o 3. `subtitulos.mayusculas`: `true` o `false`.
 - `subtitulos.vocabulario`: otras marcas o términos que aparecen en el audio.
+- `audio`: opcional (ver "Normalización del audio"). `audio.normalizar`: `true` o `false`
+  (por defecto). `audio.lufs`: de -24 a -10 (-14 por defecto). `audio.picoMaximo`: de
+  -8 a -1.5 dBTP (-1.5 por defecto).
+
+Un campo desconocido no detiene nada, pero se avisa con su ruta (`escenas[2].durcion`).
+
+## Anclas por frase (`desde`)
+
+```json
+{ "archivo": "03-soporte", "desde": "soporte plegable" }
+```
+
+- La escena entra 4 frames antes de la primera palabra de la frase, según `subtitulos.json`.
+- No importan mayúsculas, acentos (la ñ sí), puntuación ni cómo estén separadas las
+  palabras. La frase debe empezar y terminar en palabras completas.
+- Las anclas siguen el orden de la voz. Si una frase se repite después del ancla
+  anterior, es ambigua: hay que alargarla. La primera escena no lleva `desde`.
+- El inicio, las anclas y el final del video son puntos fijos. Entre dos puntos, las
+  escenas con `duracion` la respetan y las `null` se reparten el resto. Si todas son
+  fijas deben sumar el tramo (± 1 frame), salvo en el último, donde la última se estira.
+- Cada escena dura al menos 0.5 s.
+- `render` se detiene ante un ancla inválida; `dev` avisa y muestra el video sin anclas.
+- Sin ningún `desde`, los tiempos son los de siempre.
+
+## Normalización del audio
+
+- Actúa solo al renderizar, sobre la mezcla de voz y música: `loudnorm` de FFmpeg en
+  dos pasadas. El video no se recodifica; `voz.mp3` y `subtitulos.json` no se tocan.
+- `render` mide el archivo resultante, muestra antes y después, y no exporta si el
+  pico supera `picoMaximo`. La sonoridad es orientativa: avisa si queda a más de 1 LU.
+  Con picos altos o audios de pocos segundos puede quedar 1 o 2 LU por debajo.
+- La vista previa y el botón "Render" de Remotion Studio no normalizan.
 
 ## Variantes y experimentos
 
@@ -109,7 +142,8 @@ plataforma: lo que no se sabe queda vacío. Los decimales van con punto.
 - Tarjeta: radio 28px, sombra suave, zoom de 1 a 1.08. El producto nunca se recorta,
   y la tarjeta sigue dentro de la zona segura con el zoom al máximo.
 - Subtítulos: Montserrat ExtraBold, 2 o 3 palabras, borde negro grueso, palabra
-  activa en `#FFD700` con `spring`.
+  activa en `#FFD700` con `spring`. Máximo 2 líneas; si no caben, se reduce la letra.
+  El ajuste (`src/componentes/ajuste.ts`) mide el texto real y cuenta borde y rebote.
 - Transiciones de 8 frames. Barra de progreso delgada en el borde superior de la zona segura.
 - Los clips van siempre sin su audio original.
 
