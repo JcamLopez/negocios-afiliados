@@ -83,13 +83,13 @@ const medir = async (ruta: string): Promise<Pick<Escena, 'tipo' | 'ancho' | 'alt
 };
 
 /** Reparte el video: respeta las duraciones fijas y divide el resto en partes iguales. */
-const repartir = (duraciones: (number | null)[], total: number): number[] => {
+const repartir = (duraciones: (number | null)[], total: number, config: string): number[] => {
   const fijo = duraciones.reduce<number>((suma, d) => suma + (d ?? 0), 0);
   const libres = duraciones.filter((d) => d === null).length;
   const cadaUna = libres ? (total - fijo) / libres : 0;
   if (libres ? cadaUna < 0.5 : fijo - (duraciones.at(-1) ?? 0) > total - 0.5) {
     throw new ErrorUsuario(
-      `Las duraciones fijas de config.json no caben en el video (${total.toFixed(1)} s según voz.mp3).`,
+      `Las duraciones fijas de ${config} no caben en el video (${total.toFixed(1)} s según voz.mp3).`,
     );
   }
   return duraciones.map((d) => d ?? cadaUna);
@@ -189,7 +189,7 @@ export const preparar = async (rutas: Rutas, {estricto, guias = false}: Opciones
   }
 
   const duracionFrames = Math.ceil(total * FPS);
-  const segundos = repartir(config.escenas.map((e) => e.duracion), total);
+  const segundos = repartir(config.escenas.map((e) => e.duracion), total, path.basename(rutas.config));
   let acumulado = 0;
   const inicios = segundos.map((s) => {
     const inicio = Math.round(acumulado * FPS);

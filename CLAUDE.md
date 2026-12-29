@@ -9,11 +9,14 @@ hechos con Remotion. Todo el contenido y la comunicación van en español.
 Videos/
   proyectos/<slug>/
     config.json              escenas, música y subtítulos
+    config.<variante>.json   opcional: versión alternativa para un experimento
     README-publicacion.txt   título, descripción, hashtags y aviso de afiliado
     subtitulos.json          generado; se puede corregir a mano
     assets/                  voz.mp3 + imágenes (.jpg .png .webp) y clips (.mp4)
   musica/                    pistas compartidas
-  out/                       <slug>.mp4 exportados (fuera de Git)
+  out/                       <slug>.mp4 y <slug>-<variante>.mp4 (fuera de Git)
+  pruebas/                   pruebas de regresión (npm test)
+  experimentos.csv           métricas de cada publicación
   scripts/                   comandos de npm
   src/                       plantilla de Remotion, común a todos los videos
     diseno.ts                medidas, zonas seguras y colores
@@ -31,6 +34,10 @@ npm run dev -- <slug>            vista previa; se actualiza al cambiar archivos
 npm run dev -- <slug> --guias    igual, pintando en rojo las zonas prohibidas
 npm run render -- <slug>         exportar a out/<slug>.mp4
 npm run typecheck                obligatorio tras cambiar src/ o scripts/
+npm test                         obligatorio tras cambiar src/, scripts/ o un proyecto
+
+npm run dev -- <slug> --variante=b      vista previa con config.b.json
+npm run render -- <slug> --variante=b   exportar a out/<slug>-b.mp4
 ```
 
 La primera ejecución de `subtitulos` en un equipo descarga 1,6 GB. Después
@@ -60,6 +67,28 @@ subtítulos son de otro audio. La versión previa queda en `subtitulos.anterior.
 - `musica.volumen`: entre 0.10 y 0.12. El fade-out final es automático.
 - `subtitulos.palabrasPorBloque`: 2 o 3. `subtitulos.mayusculas`: `true` o `false`.
 - `subtitulos.vocabulario`: otras marcas o términos que aparecen en el audio.
+
+## Variantes y experimentos
+
+- Una variante es `config.<nombre>.json` junto a `config.json`: se copia completo
+  (no hereda nada) y se cambia solo lo que se quiere probar.
+- El nombre lleva minúsculas, números y guiones; `original` está reservado.
+- Comparte `assets/` y `subtitulos.json` con el original. Si cambia la voz o el
+  guion, no es una variante: se crea un proyecto con slug nuevo.
+- El `--` de `npm run ... --` es obligatorio; si falta antes de `--variante`, el
+  comando se detiene.
+- No editar `config.json` de un video ya publicado para probar cambios: usar una variante.
+
+`experimentos.csv` tiene una fila por video, plataforma y fecha de medición.
+`variante` es `original` para `config.json`. Solo se anotan cifras leídas en la
+plataforma: lo que no se sabe queda vacío. Los decimales van con punto.
+
+## Línea base y pruebas
+
+- La etiqueta `linea-base-v1` marca la versión publicada de `01-ticnote` y
+  `02-powerbank`. No se mueve ni se borra.
+- `pruebas/tiempos.test.ts` fija los tiempos de esos dos videos. Si falla, no se
+  cambian los valores esperados sin que se haya pedido cambiar esos videos.
 
 ## Reglas de audio
 

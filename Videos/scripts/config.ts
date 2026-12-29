@@ -1,3 +1,4 @@
+import path from 'node:path';
 import {ErrorUsuario, leerJson, type Rutas} from './comun.ts';
 
 export type Config = {
@@ -12,7 +13,7 @@ const esObjeto = (v: unknown): v is Record<string, unknown> =>
 
 export const leerConfig = (rutas: Rutas): Config => {
   const falla = (mensaje: string): never => {
-    throw new ErrorUsuario(`proyectos/${rutas.slug}/config.json: ${mensaje}`);
+    throw new ErrorUsuario(`proyectos/${rutas.slug}/${path.basename(rutas.config)}: ${mensaje}`);
   };
   const objeto = (v: unknown, campo: string) =>
     esObjeto(v) ? v : falla(`"${campo}" debe ser un objeto { }`);

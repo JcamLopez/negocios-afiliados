@@ -1,9 +1,9 @@
 import {watch} from 'node:fs';
-import {ErrorUsuario, ejecutar, leerSlug, remotion} from './comun.ts';
+import {ErrorUsuario, ejecutar, leerProyecto, remotion} from './comun.ts';
 import {preparar} from './preparar.ts';
 
 ejecutar(async () => {
-  const rutas = leerSlug('dev');
+  const rutas = leerProyecto('dev');
   const opciones = {estricto: false, guias: process.argv.includes('--guias')};
   await preparar(rutas, opciones);
 

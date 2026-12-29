@@ -10,7 +10,8 @@
     "subtitulos": "node scripts/subtitulos.ts",
     "dev": "node scripts/dev.ts",
     "render": "node scripts/render.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "node --test pruebas/*.test.ts"
   },
   "dependencies": {
     "@fontsource/montserrat": "6.0.0",

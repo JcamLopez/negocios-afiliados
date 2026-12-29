@@ -16,7 +16,7 @@ import path from 'node:path';
 import {Readable, Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import type {Palabra} from '../src/tipos.ts';
-import {CACHE, ErrorUsuario, RAIZ, correr, ejecutar, huella, leerSlug, remotion} from './comun.ts';
+import {CACHE, ErrorUsuario, RAIZ, correr, ejecutar, huella, leerProyecto, remotion} from './comun.ts';
 import {leerConfig} from './config.ts';
 import {corregirMarcas} from './marcas.ts';
 import type {ArchivoSubtitulos} from './preparar.ts';
@@ -122,7 +122,12 @@ const extraerPalabras = (salida: SalidaWhisper): Palabra[] => {
 };
 
 ejecutar(async () => {
-  const rutas = leerSlug('subtitulos');
+  const rutas = leerProyecto('subtitulos');
+  if (rutas.variante) {
+    throw new ErrorUsuario(
+      `Las variantes comparten voz y subtítulos. Ejecuta sin "--variante": npm run subtitulos -- ${rutas.slug}`,
+    );
+  }
   const config = leerConfig(rutas);
   if (!existsSync(rutas.voz)) {
     throw new ErrorUsuario(`Falta el audio de ElevenLabs en:\n  ${rutas.voz}`);
